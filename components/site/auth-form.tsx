@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { signIn, signUp } from "@/app/(legacy)/account-actions";
+import { Consents } from "@/components/auth/consents";
 import { messages } from "@/components/ui";
 import { ROLES, type AccountRole } from "@/lib/account-role";
 import { SUPPLIER_PLANS } from "@/lib/pricing";
@@ -17,6 +18,7 @@ const NOTICE_EN: Record<string, string> = {
   link: "The link has expired or cannot be used in this browser.",
   password: "Password changed. Please log in again.",
   failed: "The request failed. Please try again later.",
+  terms: "To create an account, accept the Terms of Use and the Privacy Policy.",
 };
 
 type Props = { mode: "login" | "register"; status?: string; role?: string; plan?: string; availability?: string; quotation?: string };
@@ -83,11 +85,11 @@ export async function AuthForm({ mode, status, role, plan, availability, quotati
         <label className="grid gap-2 text-sm"><span className="font-medium">Email</span><input name="email" type="email" autoComplete="email" required maxLength={254} className={input} placeholder={t("emri@kompania.al", "name@company.com")} /></label>
         <label className="grid gap-2 text-sm"><span className="font-medium">{t("Fjalëkalimi", "Password")}</span><input name="password" type="password" autoComplete={register ? "new-password" : "current-password"} required minLength={12} maxLength={72} className={input} />{register && <span className="text-xs text-ink-2">{t("Të paktën 12 karaktere.", "At least 12 characters.")}</span>}</label>
 
+        {register && <Consents lang={lang} />}
         {notice && <p role="status" className="rounded-xl border border-line bg-bg-2 px-4 py-3 text-sm">{notice}</p>}
         <button className="btn-primary w-full" disabled={!configured}>{register ? t("Regjistrohu", "Sign up") : t("Hyr", "Log in")}</button>
         <div className="flex flex-wrap justify-between gap-3 text-sm text-ink-2">
           {register ? <><Link href="/hyr" className="hover:text-ink">{t("Ke llogari? Hyr", "Have an account? Log in")}</Link><Link href="/regjistrohu?lloji=kompani" className="hover:text-ink">{t("Regjistro një kompani", "Register a company")}</Link></> : <><Link href="/regjistrohu" className="hover:text-ink">{t("Krijo llogari", "Create account")}</Link><Link href="/hyr?lloji=kompani" className="hover:text-ink">{t("Hyr si kompani", "Company log in")}</Link><Link href="/fjalekalimi" className="hover:text-ink">{t("Harrove fjalëkalimin?", "Forgot password?")}</Link></>}
-          {register && <span>{t("Duke u regjistruar pranon", "By signing up you accept the")} <Link href="/privatesia" className="underline underline-offset-4">{t("privatësinë", "privacy policy")}</Link>.</span>}
         </div>
       </form>
     </section>

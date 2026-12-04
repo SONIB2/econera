@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { signIn, signUpCompany } from "@/app/(legacy)/account-actions";
+import { Consents } from "@/components/auth/consents";
 import { messages } from "@/components/ui";
 import { regions } from "@/lib/data";
 import { formatNumber } from "@/lib/format";
@@ -14,6 +15,7 @@ const NOTICE_EN: Record<string, string> = {
   credentials: "We could not sign you in. Check your email, password and account confirmation.",
   email: "If the address can be used, you will receive an email to confirm the company account.",
   failed: "The request failed. Please try again later.",
+  terms: "To create an account, accept the terms and confirm you may register the company.",
   nipt: "Check the NIPT: one letter, eight digits, one letter (e.g. L12345678A).",
 };
 
@@ -91,9 +93,10 @@ export async function CompanyAuth({ mode, status, plan }: { mode: "login" | "reg
           <input name="password" type="password" autoComplete={register ? "new-password" : "current-password"} required minLength={12} maxLength={72} className={field} />
           {register && <span className="text-xs text-ink-2">{t("Të paktën 12 karaktere.", "At least 12 characters.")}</span>}</label>
 
+        {register && <Consents lang={lang} company />}
         {notice && <p role="status" className="rounded-xl border border-line bg-bg-2 px-4 py-3 text-sm">{notice}</p>}
         <button className="btn-primary w-full" disabled={!configured}>{register ? t("Krijo llogarinë e kompanisë", "Create company account") : t("Hyr në panelin e kompanisë", "Log in to the company dashboard")}</button>
-        {register && <p className="text-xs text-ink-2">{t("Pagesat online nuk janë aktive ende. Duke u regjistruar pranoni ", "Online payments are not active yet. By signing up you accept the ")}<Link href="/kushtet" className="underline underline-offset-4">{t("kushtet", "terms")}</Link>{t(" dhe ", " and the ")}<Link href="/privatesia" className="underline underline-offset-4">{t("privatësinë", "privacy policy")}</Link>.</p>}
+        {register && <p className="text-xs text-ink-2">{t("Pagesat online nuk janë aktive ende.", "Online payments are not active yet.")}</p>}
         <div className="flex flex-wrap justify-between gap-3 border-t border-line pt-4 text-sm text-ink-2">
           {register
             ? <Link href="/hyr?lloji=kompani" className="hover:text-ink">{t("Kompania ka llogari? Hyr", "Company already registered? Log in")}</Link>

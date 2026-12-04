@@ -12,6 +12,10 @@ const password = z.string().min(12).max(72).refine((value) => new TextEncoder().
 const role = z.enum(["furnitor", "bleres"]);
 const plan = z.enum(["falas", "start", "rritje", "pro"]);
 
+/** Version of the Terms of Use the person accepted (date of the /kushtet text). */
+const TERMS_VERSION = "2026-11-26";
+const consentsOf = (form: FormData) => ({ terms_version: TERMS_VERSION, terms_accepted_at: new Date().toISOString(), marketing_opt_in: form.get("news") === "on" });
+
 /** Albanian NIPT: one letter, eight digits, one letter (e.g. L12345678A). */
 const NIPT = /^[A-Z][0-9]{8}[A-Z]$/;
 
@@ -24,11 +28,12 @@ export async function signUpCompany(form: FormData) {
     region: z.enum(regions),
   }).safeParse(Object.fromEntries(form));
   if (!parsed.success) redirect(`/regjistrohu?lloji=kompani&status=${parsed.error.issues.some((i) => i.path[0] === "nipt") ? "nipt" : "invalid"}`);
+  if (form.get("terms") !== "on" || form.get("authority") !== "on") redirect("/regjistrohu?lloji=kompani&status=terms");
   const db = await sessionDatabase();
   const origin = applicationOrigin();
   if (!db || !origin) redirect("/regjistrohu?lloji=kompani&status=unavailable");
   const { email: address, password: secret, plan: chosenPlan, company, nipt, region } = parsed.data;
-  const metadata = { role: "furnitor", account: "kompani", plan: chosenPlan ?? "falas", company_name: company, company_nipt: nipt, company_region: region, lang: await getLang() };
+  const metadata = { role: "furnitor", account: "kompani", plan: chosenPlan ?? "falas", company_name: company, company_nipt: nipt, company_region: region, lang: await getLang(), company_authority_confirmed: true, ...consentsOf(form) };
   const { data, error } = await db.auth.signUp({ email: address, password: secret, options: { data: metadata, emailRedirectTo: `${origin}/autentikim?flow=signup` } });
   if (error && error.status !== 422 && error.code !== "user_already_exists") redirect("/regjistrohu?lloji=kompani&status=failed");
   if (data.session && data.user?.email_confirmed_at) redirect("/kompania");
@@ -39,12 +44,14 @@ export async function signUp(form: FormData) {
   const parsed = z.object({ email, password, role: role.default("bleres"), plan: plan.optional() }).safeParse(Object.fromEntries(form));
   const kind = role.safeParse(form.get("role")).data ?? "bleres";
   if (!parsed.success) redirect(`/regjistrohu?lloji=${kind}&status=invalid`);
+  if (form.get("terms") !== "on") redirect(`/regjistrohu?lloji=${kind}&status=terms`);
   const db = await sessionDatabase();
   const origin = applicationOrigin();
   if (!db || !origin) redirect(`/regjistrohu?lloji=${kind}&status=unavailable`);
   const { email: address, password: secret, role: chosen, plan: chosenPlan } = parsed.data;
   const lang = await getLang();
-  const metadata = chosen === "furnitor" ? { role: chosen, plan: chosenPlan ?? "falas", lang } : { role: chosen, lang };
+  const consents = consentsOf(form);
+  const metadata = chosen === "furnitor" ? { role: chosen, plan: chosenPlan ?? "falas", lang, ...consents } : { role: chosen, lang, ...consents };
   const { data, error } = await db.auth.signUp({ email: address, password: secret, options: { data: metadata, emailRedirectTo: `${origin}/autentikim?flow=signup` } });
   if (error && error.status !== 422 && error.code !== "user_already_exists") redirect(`/regjistrohu?lloji=${kind}&status=failed`);
   if (data.session && data.user?.email_confirmed_at) redirect(homeFor(data.user.user_metadata));
