@@ -11,13 +11,16 @@ const companyInput = z.object({
   region: z.union([z.enum(regions), z.literal("")]).transform((v) => v || null),
 });
 
-/** First visit: create the company workspace; the signed-in person becomes its owner. */
+/** First visit: create the company workspace (the signed-in person becomes its owner) and start the business
+ * verification as a draft with the company's NIPT, so the reviewer only needs the documents. */
 export async function setupCompany(form: FormData) {
-  const { db } = await requireAccount();
-  const input = companyInput.safeParse(Object.fromEntries(form));
-  if (!input.success) redirect("/kompania?status=invalid");
+  const { db, user } = await requireAccount();
+  const input = companyInput.extend({ nipt: z.string().trim().toUpperCase().regex(/^[A-Z][0-9]{8}[A-Z]$/) }).safeParse(Object.fromEntries(form));
+  if (!input.success) redirect(`/kompania?status=${input.error.issues.some((i) => i.path[0] === "nipt") ? "nipt" : "invalid"}`);
   const { data, error } = await db.rpc("create_organization", { organization_name: input.data.name, organization_region: input.data.region });
   if (error || !uuid.safeParse(data).success) redirect("/kompania?status=failed");
+  const { data: existing } = await db.from("seller_verifications").select("user_id").eq("user_id", user.id).maybeSingle();
+  if (!existing) await db.from("seller_verifications").insert({ kind: "business", legal_name: input.data.name, country: "AL", registration_number: input.data.nipt });
   redirect("/kompania?status=company-created");
 }
 

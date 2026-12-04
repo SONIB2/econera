@@ -30,6 +30,8 @@ export default async function CompanyOverview({ searchParams }: { searchParams: 
             <h2 className="text-xl font-semibold">{t("Krijo hapësirën e kompanisë", "Create the company workspace")}</h2>
             <label className="grid gap-1.5 text-sm"><span className="font-medium">{t("Emri i kompanisë", "Company name")}</span>
               <input name="name" required minLength={2} maxLength={100} defaultValue={c.signupName} autoComplete="organization" className={field} /></label>
+            <label className="grid gap-1.5 text-sm"><span className="font-medium">NIPT <span className="text-ink-2">({t("i detyrueshëm", "required")})</span></span>
+              <input name="nipt" required pattern="[A-Za-z][0-9]{8}[A-Za-z]" maxLength={10} defaultValue={c.signupNipt} autoComplete="off" spellCheck={false} placeholder="L12345678A" className={`${field} font-mono uppercase`} /></label>
             <label className="grid gap-1.5 text-sm"><span className="font-medium">{t("Qarku", "Region")}</span>
               <select name="region" defaultValue={c.signupRegion || "Tiranë"} className={field}>{regions.map((r) => <option key={r}>{r}</option>)}</select></label>
             <p className="text-xs text-ink-2">{t("Ju bëheni pronari i kompanisë dhe mund të ftoni kolegët.", "You become the company owner and can invite colleagues.")}</p>

@@ -11,6 +11,7 @@ export const messages: Record<string, string> = {
   password: "Fjalëkalimi u ndryshua. Hyr përsëri.",
   conflict: "Materiali nuk u përditësua. Rifresko faqen dhe kontrollo gjendjen e tij.",
   failed: "Kërkesa nuk u krye. Provo përsëri më vonë.",
+  nipt: "Kontrollo NIPT-in: një shkronjë, tetë shifra, një shkronjë (p.sh. L12345678A).",
   "quote-sent": "Kërkesa u dërgua te shitësi.",
   "quote-unavailable": "Kërkesa nuk mund të dërgohet. Kontrollo sasinë, mënyrën e marrjes dhe gjendjen e materialit.",
   "organization-created": "Organizata u krijua.",

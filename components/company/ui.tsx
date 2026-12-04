@@ -38,6 +38,7 @@ const MESSAGES: Record<string, [string, string]> = {
   "member-removed": ["Anëtari u hoq nga ekipi.", "The member was removed from the team."],
   "invite-cancelled": ["Ftesa u anulua.", "The invitation was cancelled."],
   saved: ["Ndryshimet u ruajtën.", "Changes saved."],
+  nipt: ["Kontrolloni NIPT-in: një shkronjë, tetë shifra, një shkronjë (p.sh. L12345678A).", "Check the NIPT: one letter, eight digits, one letter (e.g. L12345678A)."],
   invalid: ["Kontrolloni të dhënat dhe provoni përsëri.", "Check the details and try again."],
   failed: ["Veprimi nuk u krye. Provoni përsëri pas pak.", "That didn't work. Please try again shortly."],
 };

@@ -23,6 +23,7 @@ export async function loadCompany() {
     plan: typeof meta.plan === "string" ? meta.plan : "falas",
     signupName: typeof meta.company_name === "string" ? meta.company_name : "",
     signupRegion: typeof meta.company_region === "string" ? meta.company_region : "",
+    signupNipt: typeof meta.company_nipt === "string" ? meta.company_nipt : "",
     loadFailed: Boolean(memberships.error),
   };
 }

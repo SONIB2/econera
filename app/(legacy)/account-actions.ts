@@ -11,19 +11,23 @@ const password = z.string().min(12).max(72).refine((value) => new TextEncoder().
 const role = z.enum(["furnitor", "bleres"]);
 const plan = z.enum(["falas", "start", "rritje", "pro"]);
 
+/** Albanian NIPT: one letter, eight digits, one letter (e.g. L12345678A). */
+const NIPT = /^[A-Z][0-9]{8}[A-Z]$/;
+
 /** Company accounts: a supplier login that lands in the company portal; the company itself is created on first visit. */
 export async function signUpCompany(form: FormData) {
   const parsed = z.object({
     email, password, plan: plan.optional(),
     company: z.string().trim().min(2).max(100),
+    nipt: z.string().trim().toUpperCase().regex(NIPT),
     region: z.enum(regions),
   }).safeParse(Object.fromEntries(form));
-  if (!parsed.success) redirect("/regjistrohu?lloji=kompani&status=invalid");
+  if (!parsed.success) redirect(`/regjistrohu?lloji=kompani&status=${parsed.error.issues.some((i) => i.path[0] === "nipt") ? "nipt" : "invalid"}`);
   const db = await sessionDatabase();
   const origin = applicationOrigin();
   if (!db || !origin) redirect("/regjistrohu?lloji=kompani&status=unavailable");
-  const { email: address, password: secret, plan: chosenPlan, company, region } = parsed.data;
-  const metadata = { role: "furnitor", account: "kompani", plan: chosenPlan ?? "falas", company_name: company, company_region: region };
+  const { email: address, password: secret, plan: chosenPlan, company, nipt, region } = parsed.data;
+  const metadata = { role: "furnitor", account: "kompani", plan: chosenPlan ?? "falas", company_name: company, company_nipt: nipt, company_region: region };
   const { data, error } = await db.auth.signUp({ email: address, password: secret, options: { data: metadata, emailRedirectTo: `${origin}/autentikim` } });
   if (error && error.status !== 422 && error.code !== "user_already_exists") redirect("/regjistrohu?lloji=kompani&status=failed");
   if (data.session && data.user?.email_confirmed_at) redirect("/kompania");

@@ -14,6 +14,7 @@ const NOTICE_EN: Record<string, string> = {
   credentials: "We could not sign you in. Check your email, password and account confirmation.",
   email: "If the address can be used, you will receive an email to confirm the company account.",
   failed: "The request failed. Please try again later.",
+  nipt: "Check the NIPT: one letter, eight digits, one letter (e.g. L12345678A).",
 };
 
 const field = "h-12 w-full rounded-xl border border-line bg-bg px-4 text-ink placeholder:text-ink-2/60 focus:border-lime focus:outline-none";
@@ -71,6 +72,10 @@ export async function CompanyAuth({ mode, status, plan }: { mode: "login" | "reg
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="grid gap-2 text-sm sm:col-span-2"><span className="font-medium">{t("Emri i kompanisë", "Company name")}</span>
               <input name="company" required minLength={2} maxLength={100} autoComplete="organization" className={field} placeholder={t("P.sh. Depo Materialesh shpk", "E.g. Building Supplies Ltd")} /></label>
+            <label className="grid gap-2 text-sm sm:col-span-2"><span className="font-medium">NIPT <span className="text-ink-2">({t("i detyrueshëm", "required")})</span></span>
+              <input name="nipt" required pattern="[A-Za-z][0-9]{8}[A-Za-z]" maxLength={10} autoComplete="off" spellCheck={false} className={`${field} font-mono uppercase`} placeholder="L12345678A"
+                title={t("Një shkronjë, tetë shifra, një shkronjë (p.sh. L12345678A)", "One letter, eight digits, one letter (e.g. L12345678A)")} />
+              <span className="text-xs text-ink-2">{t("Numri i regjistrimit në QKB. Kontrollohet nga një person para se kompania të publikojë listime.", "The business registration number. A person checks it before the company can publish listings.")}</span></label>
             <label className="grid gap-2 text-sm"><span className="font-medium">{t("Qarku", "Region")}</span>
               <select name="region" defaultValue="Tiranë" className={field}>{regions.map((r) => <option key={r}>{r}</option>)}</select></label>
             <label className="grid gap-2 text-sm"><span className="font-medium">{t("Plani", "Plan")} <span className="text-ink-2">({t("ndryshohet kurdo", "change anytime")})</span></span>
