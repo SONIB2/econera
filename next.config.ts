@@ -30,9 +30,15 @@ const config: NextConfig = {
   experimental: { serverActions: { bodySizeLimit: "16mb" } },
   // Old Vercel addresses and the bare domain move permanently to the official one (same path and query).
   async redirects() {
-    return ["econera.vercel.app", "econera.al"].map((host) => ({
-      source: "/:path*", has: [{ type: "host" as const, value: host }], destination: "https://www.econera.al/:path*", permanent: true,
-    }));
+    return [
+      ...["econera.vercel.app", "econera.al"].map((host) => ({
+        source: "/:path*", has: [{ type: "host" as const, value: host }], destination: "https://www.econera.al/:path*", permanent: true,
+      })),
+      // The company workspace moved into Business OS; old links keep working.
+      { source: "/kompania", destination: "/biznes-os", permanent: false },
+      { source: "/kompania/profili", destination: "/biznes-os/cilesimet", permanent: false },
+      { source: "/kompania/:path(listimet|ofertat|ekipi)", destination: "/biznes-os/:path", permanent: false },
+    ];
   },
   async headers() {
     return [{

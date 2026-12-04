@@ -14,7 +14,7 @@ export default async function EmailConfirmed() {
   const t = (sq: string, en: string) => tr(lang, sq, en);
   const meta = user.user_metadata ?? {};
   const next = meta.account === "kompani"
-    ? { href: "/kompania", label: t("Vazhdo te hapësira e biznesit", "Continue to your business workspace"), note: t("Verifikimi i kompanisë bëhet veçmas: NIPT-i dhe dokumentet kontrollohen nga një person i ECONERA-s para se të publikoni listime.", "Company verification is separate: an ECONERA staff member checks your registration and documents before you can publish listings.") }
+    ? { href: "/biznes-os", label: t("Vazhdo te hapësira e biznesit", "Continue to your business workspace"), note: t("Verifikimi i kompanisë bëhet veçmas: NIPT-i dhe dokumentet kontrollohen nga një person i ECONERA-s para se të publikoni listime.", "Company verification is separate: an ECONERA staff member checks your registration and documents before you can publish listings.") }
     : meta.role === "furnitor"
       ? { href: "/paneli", label: t("Vazhdo te paneli i shitësit", "Continue to your seller workspace"), note: t("Verifikimi i shitësit bëhet veçmas, para publikimit të listimeve.", "Seller verification is separate and happens before your listings go live.") }
       : { href: "/paneli", label: t("Vazhdo te paneli yt", "Continue to your dashboard"), note: null };

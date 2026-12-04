@@ -9,12 +9,14 @@ import { redirect } from "next/navigation";
 export const metadata = { title: "Listimet" };
 type Key = keyof typeof LISTING_STATUS;
 
-export default async function CompanyListings({ searchParams }: { searchParams: Promise<{ statusi?: string }> }) {
-  const [c, lang, { statusi }] = await Promise.all([loadCompany(), getLang(), searchParams]);
-  if (!c.company) redirect("/kompania");
+export default async function CompanyListings({ searchParams }: { searchParams: Promise<{ statusi?: string; q?: string }> }) {
+  const [c, lang, { statusi, q }] = await Promise.all([loadCompany(), getLang(), searchParams]);
+  if (!c.company) redirect("/biznes-os");
   const t = (sq: string, en: string) => tr(lang, sq, en);
-  const { data, error } = await c.db.from("materials").select("id,title,quantity,unit,unit_price,currency,publication,moderation,updated_at")
-    .eq("owner_id", c.user.id).order("updated_at", { ascending: false }).limit(500).returns<ListingRow[]>();
+  const search = (q ?? "").trim().slice(0, 80).replace(/[%_,()]/g, " ");
+  let query = c.db.from("materials").select("id,title,quantity,unit,unit_price,currency,publication,moderation,updated_at").eq("owner_id", c.user.id);
+  if (search) query = query.ilike("title", `%${search}%`);
+  const { data, error } = await query.order("updated_at", { ascending: false }).limit(500).returns<ListingRow[]>();
   const rows = (data ?? []).map((r) => ({ ...r, status: listingStatus(r) }));
   const filter = (Object.keys(LISTING_STATUS) as Key[]).includes(statusi as Key) ? (statusi as Key) : null;
   const shown = filter ? rows.filter((r) => r.status === filter) : rows.filter((r) => r.status !== "archived");
@@ -29,12 +31,13 @@ export default async function CompanyListings({ searchParams }: { searchParams: 
         <ul className="flex gap-2">{tabs.map(([k, label]) => {
           const n = k ? rows.filter((r) => r.status === k).length : rows.filter((r) => r.status !== "archived").length;
           const active = k === filter;
-          return <li key={label} className="shrink-0"><Link href={k ? `/kompania/listimet?statusi=${k}` : "/kompania/listimet"} aria-current={active ? "page" : undefined}
+          return <li key={label} className="shrink-0"><Link href={k ? `/biznes-os/listimet?statusi=${k}` : "/biznes-os/listimet"} aria-current={active ? "page" : undefined}
             className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm ${active ? "border-lime bg-lime/[0.1] font-semibold" : "border-line text-ink-2 hover:text-ink"}`}>{label}<span className="text-xs text-ink-2">{n}</span></Link></li>;
         })}</ul>
       </nav>
 
       {error ? <p role="status" className="rounded-xl border border-line bg-bg-2 px-4 py-3 text-sm">{t("Listimet nuk u ngarkuan. Rifreskoni faqen.", "Listings didn't load. Refresh the page.")}</p>
+        : rows.length === 0 && search ? <EmptyState title={t(`Asnjë listim për "${search}"`, `No listings match "${search}"`)} text={t("Provoni një fjalë tjetër.", "Try another word.")} />
         : rows.length === 0 ? <EmptyState title={t("Ende pa listime", "No listings yet")} text={t("Shtoni materialin e parë me foto, ose importoni gjithë stokun me një skedar CSV/Excel.", "Add your first material with photos, or import all your stock with a CSV/Excel file.")} href="/shit" cta={t("Listim i ri", "New listing")} />
         : shown.length === 0 ? <EmptyState title={t("Asnjë listim me këtë status", "No listings with this status")} text={t("Zgjidhni një filtër tjetër.", "Choose another filter.")} />
         : (

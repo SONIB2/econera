@@ -14,7 +14,7 @@ const field = "h-11 w-full rounded-xl border border-line bg-bg px-3.5 text-ink f
 
 export default async function CompanyProfile({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const [c, lang, { status }] = await Promise.all([loadCompany(), getLang(), searchParams]);
-  if (!c.company) redirect("/kompania");
+  if (!c.company) redirect("/biznes-os");
   const t = (sq: string, en: string) => tr(lang, sq, en);
   const v = c.verification;
   const vs = VERIFICATION_STATUS[v?.status ?? "none"] ?? VERIFICATION_STATUS.none;

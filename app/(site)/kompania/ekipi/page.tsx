@@ -13,7 +13,7 @@ type Invite = { email: string; expires_at: string; accepted_at: string | null };
 
 export default async function CompanyTeam({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const [c, lang, { status }] = await Promise.all([loadCompany(), getLang(), searchParams]);
-  if (!c.company) redirect("/kompania");
+  if (!c.company) redirect("/biznes-os");
   const company = c.company;
   const t = (sq: string, en: string) => tr(lang, sq, en);
   const [team, invites] = await Promise.all([

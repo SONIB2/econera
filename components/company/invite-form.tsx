@@ -21,7 +21,7 @@ export function CompanyInviteForm({ organization }: { organization: string }) {
       {state.kind === "failed" && <p role="status" className="text-sm">{t("Ftesa nuk u krijua. Vetëm pronari i kompanisë mund të ftojë.", "The invitation wasn't created. Only the company owner can invite.")}</p>}
       {state.kind === "issued" && (
         <div role="status" className="grid gap-2 rounded-xl border border-lime/40 bg-lime/[0.07] p-4 text-sm">
-          <p>{t(`Dërgojani këtë kod privatisht ${state.email}. Ai krijon llogari (ose hyn) me këtë email, hap www.econera.al/kompania dhe vendos kodin. Kodi skadon pas 7 ditësh.`, `Send this code privately to ${state.email}. They sign up (or log in) with that email, open www.econera.al/kompania and enter the code. It expires in 7 days.`)}</p>
+          <p>{t(`Dërgojani këtë kod privatisht ${state.email}. Ai krijon llogari (ose hyn) me këtë email, hap www.econera.al/biznes-os dhe vendos kodin. Kodi skadon pas 7 ditësh.`, `Send this code privately to ${state.email}. They sign up (or log in) with that email, open www.econera.al/biznes-os and enter the code. It expires in 7 days.`)}</p>
           <div className="flex gap-2">
             <input readOnly value={state.code} onFocus={(e) => e.currentTarget.select()} className={`${field} font-mono text-xs`} aria-label={t("Kodi i ftesës", "Invitation code")} />
             <button type="button" onClick={() => { void navigator.clipboard?.writeText(state.code).then(() => setCopied(true)); }} className="shrink-0 rounded-xl border border-line px-4 text-sm hover:border-lime">{copied ? t("U kopjua", "Copied") : t("Kopjo", "Copy")}</button>

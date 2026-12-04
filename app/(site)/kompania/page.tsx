@@ -63,16 +63,16 @@ export default async function CompanyOverview({ searchParams }: { searchParams: 
   const attention = rows.filter((r) => ["rejected", "review"].includes(listingStatus(r))).slice(0, 4);
 
   const metrics: [string, number | null, string][] = [
-    [t("Listime të publikuara", "Published listings"), listings.error ? null : count("published"), "/kompania/listimet?statusi=published"],
-    [t("Në shqyrtim", "In review"), listings.error ? null : count("review"), "/kompania/listimet?statusi=review"],
-    [t("Drafte", "Drafts"), listings.error ? null : count("draft"), "/kompania/listimet?statusi=draft"],
-    [t("Kërkesa të marra", "Requests received"), receivedCount.error ? null : (receivedCount.count ?? 0), "/kompania/ofertat"],
+    [t("Listime të publikuara", "Published listings"), listings.error ? null : count("published"), "/biznes-os/listimet?statusi=published"],
+    [t("Në shqyrtim", "In review"), listings.error ? null : count("review"), "/biznes-os/listimet?statusi=review"],
+    [t("Drafte", "Drafts"), listings.error ? null : count("draft"), "/biznes-os/listimet?statusi=draft"],
+    [t("Kërkesa të marra", "Requests received"), receivedCount.error ? null : (receivedCount.count ?? 0), "/biznes-os/ofertat"],
   ];
   const steps: { done: boolean; title: string; text: string; href: string; cta: string }[] = [
-    { done: true, title: t("Hapësira e kompanisë", "Company workspace"), text: t("Kompania u krijua.", "Your company is set up."), href: "/kompania/profili", cta: t("Shiko", "View") },
+    { done: true, title: t("Hapësira e kompanisë", "Company workspace"), text: t("Kompania u krijua.", "Your company is set up."), href: "/biznes-os/cilesimet", cta: t("Shiko", "View") },
     { done: verified, title: t("Verifikoni kompaninë", "Verify the company"), text: t("NIPT/NUI dhe ekstrakti kontrollohen nga një person. Pa verifikim listimet nuk dërgohen për publikim.", "Registration number and extract are checked by a person. Listings can't be submitted until then."), href: "/verifikimi?lloji=business", cta: c.verification ? t("Vazhdo verifikimin", "Continue verification") : t("Nis verifikimin", "Start verification") },
     { done: rows.length > 0, title: t("Shtoni stokun", "Add your stock"), text: t("Një listim me foto, ose shumë njëherësh me CSV/Excel.", "One listing with photos, or many at once with CSV/Excel."), href: "/shit", cta: t("Listim i ri", "New listing") },
-    { done: (teamSize ?? 0) > 1, title: t("Ftoni ekipin", "Invite your team"), text: t("Kolegët hyjnë me emailin e tyre dhe punojnë në të njëjtën kompani.", "Colleagues log in with their own email and work in the same company."), href: "/kompania/ekipi", cta: t("Fto kolegë", "Invite colleagues") },
+    { done: (teamSize ?? 0) > 1, title: t("Ftoni ekipin", "Invite your team"), text: t("Kolegët hyjnë me emailin e tyre dhe punojnë në të njëjtën kompani.", "Colleagues log in with their own email and work in the same company."), href: "/biznes-os/ekipi", cta: t("Fto kolegë", "Invite colleagues") },
   ];
   const nextUp = PRODUCTS.filter((p) => ["smart-inventory", "tender", "estimator"].includes(p.id));
 
@@ -116,7 +116,7 @@ export default async function CompanyOverview({ searchParams }: { searchParams: 
         </section>
 
         <section aria-labelledby="kerkesat" className="card p-6">
-          <div className="flex items-baseline justify-between gap-3"><h2 id="kerkesat" className="text-xl font-semibold">{t("Kërkesat e fundit", "Latest requests")}</h2><Link href="/kompania/ofertat" className="text-sm text-ink-2 hover:text-ink">{t("Të gjitha", "All")}</Link></div>
+          <div className="flex items-baseline justify-between gap-3"><h2 id="kerkesat" className="text-xl font-semibold">{t("Kërkesat e fundit", "Latest requests")}</h2><Link href="/biznes-os/ofertat" className="text-sm text-ink-2 hover:text-ink">{t("Të gjitha", "All")}</Link></div>
           {received.error ? <p className="mt-4 text-sm text-ink-2">{t("Kërkesat nuk u ngarkuan.", "Requests didn't load.")}</p>
             : (received.data ?? []).length === 0 ? <p className="mt-4 text-sm text-ink-2">{t("Kur një blerës kërkon ofertë për stokun tuaj, ajo shfaqet këtu.", "When a buyer asks for a quote on your stock, it appears here.")}</p>
             : <ul className="mt-3 divide-y divide-line">{received.data!.map((q) => (
