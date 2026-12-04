@@ -11,7 +11,7 @@ const EVENT = "econera-dock";
 const subscribe = (cb: () => void) => { window.addEventListener(EVENT, cb); window.addEventListener("storage", cb); return () => { window.removeEventListener(EVENT, cb); window.removeEventListener("storage", cb); }; };
 const readCollapsed = () => { try { return localStorage.getItem(KEY) === "0"; } catch { return false; } };
 /** Workflows where floating controls get in the way: auth, checkout, admin and verification forms. */
-const HIDDEN = ["/hyr", "/regjistrohu", "/fjalekalimi", "/autentikim", "/admin", "/administrim", "/shporta", "/verifikimi", "/paneli"];
+const HIDDEN = ["/hyr", "/regjistrohu", "/fjalekalimi", "/autentikim", "/admin", "/administrim", "/shporta", "/verifikimi", "/paneli", "/kompania"];
 
 /**
  * ECONERA intelligence dock. Desktop: a slim vertical bar of icon buttons above the Assistant button,

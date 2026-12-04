@@ -14,9 +14,9 @@ type V = Record<string, string>;
 const START: V = { title: "", description: "", category: "", region: "", condition: "unused", unit: "m²", quantity: "", unit_price: "", currency: "ALL", fulfillment: "pickup", seller_label: "", intended_use: "non_structural", manufacturer: "", model_ref: "", batch_no: "", origin_country: "", age_years: "", known_defects: "", sheet_material: "", length_mm: "", width_mm: "", thickness_mm: "", color: "" };
 
 /** `canSubmit` is false until ECONERA approves the seller account: drafts can be saved, review submission waits. */
-export function SellWizard({ canSubmit = true }: { canSubmit?: boolean }) {
+export function SellWizard({ canSubmit = true, startBulk = false }: { canSubmit?: boolean; startBulk?: boolean }) {
   const { lang, t } = useLang();
-  const [mode, setMode] = useState<"one" | "bulk">("one");
+  const [mode, setMode] = useState<"one" | "bulk">(startBulk ? "bulk" : "one");
   const [step, setStep] = useState(0);
   const [v, setV] = useState<V>(START);
   const [files, setFiles] = useState<File[]>([]);

@@ -9,7 +9,7 @@ export async function headerAccount(): Promise<Account> {
     if (!db) return null;
     const { data: { user } } = await db.auth.getUser();
     if (!user?.email) return null;
-    return { email: user.email, seller: user.user_metadata?.role === "furnitor" };
+    return { email: user.email, seller: user.user_metadata?.role === "furnitor", company: user.user_metadata?.account === "kompani" };
   } catch {
     return null;
   }

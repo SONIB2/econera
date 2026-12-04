@@ -34,7 +34,8 @@ export default async function Business() {
           <h1 className="display mt-5 max-w-3xl text-[clamp(2.6rem,6vw,5rem)] leading-[0.98]">{t("Stoku që nuk lëviz është kapital i bllokuar.", "Idle stock is capital standing still.")}</h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-white/80">{t("Shit materialet e tepërta, gjej ato që të duhen dhe planifiko projektet me mjete AI, në një platformë me shqyrtim njerëzor për çdo listim.", "Sell surplus materials, source what you need and plan projects with AI tools, on one platform where every listing is reviewed by a person.")}</p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <Link href="/regjistrohu?lloji=furnitor" className="inline-flex h-12 items-center rounded-full bg-[#c8f169] px-6 font-semibold text-[#0c2f2b] hover:bg-[#d6f68a]">{t("Krijo llogari biznesi", "Create a business account")}</Link>
+            <Link href="/regjistrohu?lloji=kompani" className="inline-flex h-12 items-center rounded-full bg-[#c8f169] px-6 font-semibold text-[#0c2f2b] hover:bg-[#d6f68a]">{t("Krijo llogari biznesi", "Create a business account")}</Link>
+            <Link href="/hyr?lloji=kompani" className="inline-flex h-12 items-center rounded-full border border-white/30 px-6 font-medium hover:bg-white/10">{t("Hyr si kompani", "Company log in")}</Link>
             <Link href="/cmimet" className="inline-flex h-12 items-center rounded-full border border-white/30 px-6 font-medium hover:bg-white/10">{t("Shiko planet", "See plans")}</Link>
             <Link href="/kontakt" className="inline-flex h-12 items-center rounded-full px-4 font-medium text-white/85 underline-offset-4 hover:underline">{t("Fol me ekipin", "Talk to our team")} <span aria-hidden className="ml-1">→</span></Link>
           </div>

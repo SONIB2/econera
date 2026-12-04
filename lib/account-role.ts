@@ -2,6 +2,7 @@ export type AccountRole = "furnitor" | "bleres";
 
 /** Where each account type lands after signing in: suppliers manage stock, buyers search the market. */
 export function homeFor(metadata: Record<string, unknown> | undefined) {
+  if (metadata?.account === "kompani") return "/kompania";
   return metadata?.role === "bleres" ? "/treg" : "/paneli";
 }
 

@@ -23,8 +23,9 @@ type SellerStatus = "none" | "draft" | "submitted" | "under_review" | "info_requ
  * - approved → the six-step listing wizard directly.
  * The database enforces the same rule (migration 0010): only approved sellers can submit listings for review.
  */
-export default async function Sell() {
+export default async function Sell({ searchParams }: { searchParams: Promise<{ import?: string }> }) {
   const lang = await getLang();
+  const bulk = (await searchParams).import === "1";
   const t = (sq: string, en: string) => tr(lang, sq, en);
   const db = await sessionDatabase();
   const user = db ? (await db.auth.getUser()).data.user : null;
@@ -51,7 +52,7 @@ export default async function Sell() {
     return (
       <div className="container-x pt-10 pb-20">
         {head(t("Listo një material.", "List a material."), t("Gjashtë hapa të shkurtër. Çdo listim publikohet vetëm pasi e shqyrton një person nga ECONERA.", "Six short steps. Every listing goes live only after a person at ECONERA reviews it."))}
-        <div className="mt-8"><SellWizard /></div>
+        <div className="mt-8"><SellWizard startBulk={bulk} /></div>
       </div>
     );
   }
@@ -76,7 +77,7 @@ export default async function Sell() {
           <Choice href="/verifikimi?lloji=business" title={t("Shitës biznes", "Business seller")} text={t("Për kompani ndërtimi, furnitorë, prodhues, depo, kontraktorë dhe shitës profesionistë.", "For construction companies, suppliers, manufacturers, warehouses, contractors and other professional sellers.")} icon="M4 20.5V8l8-4.5L20 8v12.5M9 20.5v-5h6v5M8 10.5h.01M12 10.5h.01M16 10.5h.01" />
         </div>
         <Steps lang={lang} done={1} />
-        <Drafts lang={lang} />
+        <Drafts lang={lang} bulk={bulk} />
       </div>
     );
   }
@@ -91,7 +92,7 @@ export default async function Sell() {
       <StatusCard tone={pending ? "warn" : "err"} label={pending ? t("Në shqyrtim", "Pending review") : status === "info_required" ? t("Kërkohen të dhëna shtesë", "Additional information required") : t("Refuzuar", "Rejected")} note={note} lang={lang} />
       <div className="mt-4"><Link href="/verifikimi" className="btn-ghost">{pending ? t("Shiko verifikimin", "View verification") : t("Përditëso verifikimin", "Update verification")}</Link></div>
       <h2 className="mt-12 text-2xl">{t("Përgatit një skicë private", "Prepare a private draft")}</h2>
-      <div className="mt-5"><SellWizard canSubmit={false} /></div>
+      <div className="mt-5"><SellWizard canSubmit={false} startBulk={bulk} /></div>
     </div>
   );
 }
@@ -116,13 +117,13 @@ function Choice({ href, title, text, icon }: { href: string; title: string; text
   );
 }
 
-function Drafts({ lang }: { lang: Lang }) {
+function Drafts({ lang, bulk }: { lang: Lang; bulk: boolean }) {
   const t = (sq: string, en: string) => tr(lang, sq, en);
   return (
     <details className="mt-10 rounded-2xl border border-line bg-card p-5">
       <summary className="cursor-pointer font-semibold">{t("Dua të përgatis një skicë që tani", "I want to prepare a draft now")}</summary>
       <p className="mt-2 text-sm text-ink-2">{t("Skicat mbeten private. I dërgon për shqyrtim pasi të verifikohet llogaria.", "Drafts stay private. You submit them for review once your account is verified.")}</p>
-      <div className="mt-5"><SellWizard canSubmit={false} /></div>
+      <div className="mt-5"><SellWizard canSubmit={false} startBulk={bulk} /></div>
     </details>
   );
 }

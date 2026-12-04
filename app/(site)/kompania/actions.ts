@@ -1,0 +1,71 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { regions, uuid } from "@/lib/data";
+import { requireAccount } from "@/lib/supabase";
+
+const companyInput = z.object({
+  name: z.string().trim().min(2).max(100),
+  region: z.union([z.enum(regions), z.literal("")]).transform((v) => v || null),
+});
+
+/** First visit: create the company workspace; the signed-in person becomes its owner. */
+export async function setupCompany(form: FormData) {
+  const { db } = await requireAccount();
+  const input = companyInput.safeParse(Object.fromEntries(form));
+  if (!input.success) redirect("/kompania?status=invalid");
+  const { data, error } = await db.rpc("create_organization", { organization_name: input.data.name, organization_region: input.data.region });
+  if (error || !uuid.safeParse(data).success) redirect("/kompania?status=failed");
+  redirect("/kompania?status=company-created");
+}
+
+export async function joinCompany(form: FormData) {
+  const { db } = await requireAccount();
+  const code = z.string().trim().pipe(uuid).safeParse(form.get("code"));
+  if (!code.success) redirect("/kompania?status=invalid");
+  const { data, error } = await db.rpc("accept_organization_invitation", { invitation_code: code.data });
+  if (error) redirect("/kompania?status=failed");
+  if (!uuid.safeParse(data).success) redirect("/kompania?status=invite-unavailable");
+  redirect("/kompania?status=organization-joined");
+}
+
+export async function updateCompany(form: FormData) {
+  const { db } = await requireAccount();
+  const input = companyInput.extend({ organization: uuid }).safeParse(Object.fromEntries(form));
+  if (!input.success) redirect("/kompania/profili?status=invalid");
+  const { data, error } = await db.rpc("update_company", { target_organization: input.data.organization, company_name: input.data.name, company_region: input.data.region ?? "" });
+  if (error || data !== true) redirect("/kompania/profili?status=failed");
+  revalidatePath("/kompania", "layout");
+  redirect("/kompania/profili?status=saved");
+}
+
+export type InviteState = { kind: "idle" | "invalid" | "failed" } | { kind: "issued"; code: string; email: string };
+
+export async function inviteMember(_previous: InviteState, form: FormData): Promise<InviteState> {
+  const { db } = await requireAccount();
+  const input = z.object({ organization: uuid, email: z.string().trim().max(254).pipe(z.email()) }).safeParse(Object.fromEntries(form));
+  if (!input.success) return { kind: "invalid" };
+  const { data, error } = await db.rpc("issue_organization_invitation", { target_organization: input.data.organization, recipient: input.data.email });
+  const code = uuid.safeParse(data);
+  if (error || !code.success) return { kind: "failed" };
+  revalidatePath("/kompania/ekipi");
+  return { kind: "issued", code: code.data, email: input.data.email.toLowerCase() };
+}
+
+export async function removeMember(form: FormData) {
+  const { db } = await requireAccount();
+  const input = z.object({ organization: uuid, member: uuid }).safeParse(Object.fromEntries(form));
+  if (!input.success) redirect("/kompania/ekipi?status=invalid");
+  const { data, error } = await db.rpc("remove_company_member", { target_organization: input.data.organization, member: input.data.member });
+  redirect(`/kompania/ekipi?status=${error || data !== true ? "failed" : "member-removed"}`);
+}
+
+export async function cancelInvitation(form: FormData) {
+  const { db } = await requireAccount();
+  const input = z.object({ organization: uuid, email: z.string().trim().max(254) }).safeParse(Object.fromEntries(form));
+  if (!input.success) redirect("/kompania/ekipi?status=invalid");
+  const { data, error } = await db.rpc("cancel_company_invitation", { target_organization: input.data.organization, recipient: input.data.email });
+  redirect(`/kompania/ekipi?status=${error || data !== true ? "failed" : "invite-cancelled"}`);
+}

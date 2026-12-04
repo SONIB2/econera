@@ -86,7 +86,7 @@ export async function AuthForm({ mode, status, role, plan, availability, quotati
         {notice && <p role="status" className="rounded-xl border border-line bg-bg-2 px-4 py-3 text-sm">{notice}</p>}
         <button className="btn-primary w-full" disabled={!configured}>{register ? t("Regjistrohu", "Sign up") : t("Hyr", "Log in")}</button>
         <div className="flex flex-wrap justify-between gap-3 text-sm text-ink-2">
-          {register ? <Link href="/hyr" className="hover:text-ink">{t("Ke llogari? Hyr", "Have an account? Log in")}</Link> : <><Link href="/regjistrohu" className="hover:text-ink">{t("Krijo llogari", "Create account")}</Link><Link href="/fjalekalimi" className="hover:text-ink">{t("Harrove fjalëkalimin?", "Forgot password?")}</Link></>}
+          {register ? <><Link href="/hyr" className="hover:text-ink">{t("Ke llogari? Hyr", "Have an account? Log in")}</Link><Link href="/regjistrohu?lloji=kompani" className="hover:text-ink">{t("Regjistro një kompani", "Register a company")}</Link></> : <><Link href="/regjistrohu" className="hover:text-ink">{t("Krijo llogari", "Create account")}</Link><Link href="/hyr?lloji=kompani" className="hover:text-ink">{t("Hyr si kompani", "Company log in")}</Link><Link href="/fjalekalimi" className="hover:text-ink">{t("Harrove fjalëkalimin?", "Forgot password?")}</Link></>}
           {register && <span>{t("Duke u regjistruar pranon", "By signing up you accept the")} <Link href="/privatesia" className="underline underline-offset-4">{t("privatësinë", "privacy policy")}</Link>.</span>}
         </div>
       </form>

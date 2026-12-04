@@ -9,7 +9,7 @@ import { useLang } from "@/components/lang-provider";
 import { ArrowIcon, BasketIcon, CutIcon, MarketIcon, RenovationIcon, SellIcon, VoiceIcon } from "./tool-icons";
 import { CartButton, RegionMenu, ThemeToggle } from "./header-controls";
 
-export type Account = { email: string; seller: boolean } | null;
+export type Account = { email: string; seller: boolean; company?: boolean } | null;
 
 type Icon = (p: { className?: string }) => React.ReactElement;
 type Item = { href: string; label: string; desc: string; Icon: Icon; voice?: boolean };
@@ -82,6 +82,7 @@ export function SiteHeader({ account, overlay = false }: { account: Account; ove
   const onHero = overlay && !pastHero && !mobile;
   const active = (href: string) => pathname.startsWith(href);
   const accountLinks = [
+    ...(account?.company ? [["/kompania", t("Paneli i kompanisë", "Company dashboard")]] : []),
     ["/paneli", t("Paneli", "Dashboard")], ["/projektet", t("Projektet e mia", "My projects")], ["/ruajtura", t("Të ruajturat", "Saved materials")],
     ["/inventari/ofertat", t("Porositë dhe ofertat", "Orders and quotes")], ["/njoftimet", t("Njoftimet", "Notifications")], ["/mbrojtja", t("Mesazhet dhe ankesat", "Messages and complaints")],
     ["/inventari", t("Listimet e mia", "My listings")], ["/verifikimi", t("Verifikimi i llogarisë", "Account verification")],
@@ -143,7 +144,7 @@ export function SiteHeader({ account, overlay = false }: { account: Account; ove
         </ul>
         <div className="mt-3 flex items-center justify-between border-t border-line pt-3">
           <ThemeToggle />
-          {account ? <Link href="/paneli" className="btn-ghost">{t("Llogaria ime", "My account")}</Link> : <span className="flex gap-2"><Link href="/hyr" className="btn-ghost">{t("Hyr", "Log in")}</Link><Link href="/regjistrohu" className="btn-primary">{t("Regjistrohu", "Sign up")}</Link></span>}
+          {account ? <Link href={account.company ? "/kompania" : "/paneli"} className="btn-ghost">{t("Llogaria ime", "My account")}</Link> : <span className="flex gap-2"><Link href="/hyr" className="btn-ghost">{t("Hyr", "Log in")}</Link><Link href="/regjistrohu" className="btn-primary">{t("Regjistrohu", "Sign up")}</Link></span>}
         </div>
       </nav>
     </header>

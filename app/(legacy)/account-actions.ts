@@ -3,13 +3,32 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { applicationOrigin, requireAccount, sessionDatabase } from "@/lib/supabase";
-import { materialCategory, uuid } from "@/lib/data";
+import { materialCategory, regions, uuid } from "@/lib/data";
 import { homeFor } from "@/lib/account-role";
 
 const email = z.string().trim().max(254).pipe(z.email());
 const password = z.string().min(12).max(72).refine((value) => new TextEncoder().encode(value).length <= 72);
 const role = z.enum(["furnitor", "bleres"]);
 const plan = z.enum(["falas", "start", "rritje", "pro"]);
+
+/** Company accounts: a supplier login that lands in the company portal; the company itself is created on first visit. */
+export async function signUpCompany(form: FormData) {
+  const parsed = z.object({
+    email, password, plan: plan.optional(),
+    company: z.string().trim().min(2).max(100),
+    region: z.enum(regions),
+  }).safeParse(Object.fromEntries(form));
+  if (!parsed.success) redirect("/regjistrohu?lloji=kompani&status=invalid");
+  const db = await sessionDatabase();
+  const origin = applicationOrigin();
+  if (!db || !origin) redirect("/regjistrohu?lloji=kompani&status=unavailable");
+  const { email: address, password: secret, plan: chosenPlan, company, region } = parsed.data;
+  const metadata = { role: "furnitor", account: "kompani", plan: chosenPlan ?? "falas", company_name: company, company_region: region };
+  const { data, error } = await db.auth.signUp({ email: address, password: secret, options: { data: metadata, emailRedirectTo: `${origin}/autentikim` } });
+  if (error && error.status !== 422 && error.code !== "user_already_exists") redirect("/regjistrohu?lloji=kompani&status=failed");
+  if (data.session && data.user?.email_confirmed_at) redirect("/kompania");
+  redirect("/regjistrohu?lloji=kompani&status=email");
+}
 
 export async function signUp(form: FormData) {
   const parsed = z.object({ email, password, role: role.default("bleres"), plan: plan.optional() }).safeParse(Object.fromEntries(form));
@@ -32,12 +51,13 @@ export async function signIn(form: FormData) {
   const category = materialCategory.safeParse(availability).data;
   const destination = quote ? `/materiale/${quote}/oferte` : category ? `/disponueshmeria?category=${category}` : availability === "all" ? "/disponueshmeria" : null;
   const context = quote ? `&quotation=${quote}` : category || availability === "all" ? `&availability=${category ?? "all"}` : "";
+  const company = form.get("lloji") === "kompani" ? "&lloji=kompani" : "";
   const parsed = z.object({ email, password }).safeParse(Object.fromEntries(form));
-  if (!parsed.success) redirect(`/hyr?status=invalid${context}`);
+  if (!parsed.success) redirect(`/hyr?status=invalid${context}${company}`);
   const db = await sessionDatabase();
-  if (!db) redirect(`/hyr?status=unavailable${context}`);
+  if (!db) redirect(`/hyr?status=unavailable${context}${company}`);
   const { data, error } = await db.auth.signInWithPassword(parsed.data);
-  if (error || !data.user?.email_confirmed_at) redirect(`/hyr?status=credentials${context}`);
+  if (error || !data.user?.email_confirmed_at) redirect(`/hyr?status=credentials${context}${company}`);
   redirect(destination ?? (homeFor(data.user.user_metadata)));
 }
 
