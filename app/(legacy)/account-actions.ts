@@ -5,6 +5,7 @@ import { z } from "zod";
 import { applicationOrigin, requireAccount, sessionDatabase } from "@/lib/supabase";
 import { materialCategory, regions, uuid } from "@/lib/data";
 import { homeFor } from "@/lib/account-role";
+import { getLang } from "@/lib/lang-server";
 
 const email = z.string().trim().max(254).pipe(z.email());
 const password = z.string().min(12).max(72).refine((value) => new TextEncoder().encode(value).length <= 72);
@@ -27,8 +28,8 @@ export async function signUpCompany(form: FormData) {
   const origin = applicationOrigin();
   if (!db || !origin) redirect("/regjistrohu?lloji=kompani&status=unavailable");
   const { email: address, password: secret, plan: chosenPlan, company, nipt, region } = parsed.data;
-  const metadata = { role: "furnitor", account: "kompani", plan: chosenPlan ?? "falas", company_name: company, company_nipt: nipt, company_region: region };
-  const { data, error } = await db.auth.signUp({ email: address, password: secret, options: { data: metadata, emailRedirectTo: `${origin}/autentikim` } });
+  const metadata = { role: "furnitor", account: "kompani", plan: chosenPlan ?? "falas", company_name: company, company_nipt: nipt, company_region: region, lang: await getLang() };
+  const { data, error } = await db.auth.signUp({ email: address, password: secret, options: { data: metadata, emailRedirectTo: `${origin}/autentikim?flow=signup` } });
   if (error && error.status !== 422 && error.code !== "user_already_exists") redirect("/regjistrohu?lloji=kompani&status=failed");
   if (data.session && data.user?.email_confirmed_at) redirect("/kompania");
   redirect("/regjistrohu?lloji=kompani&status=email");
@@ -42,8 +43,9 @@ export async function signUp(form: FormData) {
   const origin = applicationOrigin();
   if (!db || !origin) redirect(`/regjistrohu?lloji=${kind}&status=unavailable`);
   const { email: address, password: secret, role: chosen, plan: chosenPlan } = parsed.data;
-  const metadata = chosen === "furnitor" ? { role: chosen, plan: chosenPlan ?? "falas" } : { role: chosen };
-  const { data, error } = await db.auth.signUp({ email: address, password: secret, options: { data: metadata, emailRedirectTo: `${origin}/autentikim` } });
+  const lang = await getLang();
+  const metadata = chosen === "furnitor" ? { role: chosen, plan: chosenPlan ?? "falas", lang } : { role: chosen, lang };
+  const { data, error } = await db.auth.signUp({ email: address, password: secret, options: { data: metadata, emailRedirectTo: `${origin}/autentikim?flow=signup` } });
   if (error && error.status !== 422 && error.code !== "user_already_exists") redirect(`/regjistrohu?lloji=${kind}&status=failed`);
   if (data.session && data.user?.email_confirmed_at) redirect(homeFor(data.user.user_metadata));
   redirect(`/regjistrohu?lloji=${kind}&status=email`);
@@ -93,4 +95,15 @@ export async function updatePassword(form: FormData) {
   const logout = await db.auth.signOut({ scope: "global" });
   if (logout.error) redirect("/inventari?status=saved");
   redirect("/hyr?status=password");
+}
+
+/** Sends the confirmation email again (expired or lost link). Same answer whether or not the address exists. */
+export async function resendConfirmation(form: FormData) {
+  const parsed = email.safeParse(form.get("email"));
+  if (!parsed.success) redirect("/hyr?status=invalid&dergo=1");
+  const db = await sessionDatabase();
+  const origin = applicationOrigin();
+  if (!db || !origin) redirect("/hyr?status=unavailable");
+  await db.auth.resend({ type: "signup", email: parsed.data, options: { emailRedirectTo: `${origin}/autentikim?flow=signup` } });
+  redirect("/hyr?status=email");
 }

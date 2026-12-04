@@ -1,12 +1,59 @@
-<!doctype html>
-<html lang="sq"><body style="margin:0;padding:0;background:#eef3f1;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3f1;padding:32px 12px;font-family:Inter,Segoe UI,Arial,sans-serif;">
-<tr><td align="center">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #dbe5e1;">
-<tr><td style="background:#04211d;padding:24px 32px;"><span style="font-size:22px;font-weight:700;letter-spacing:0.06em;color:#ffffff;">ECONERA</span><span style="display:inline-block;width:8px;height:8px;border-radius:4px;background:#c8f169;margin-left:8px;"></span></td></tr>
-<tr><td style="padding:28px 32px 8px;color:#0c2f2b;"><h1 style="margin:0 0 10px;font-size:22px;line-height:1.25;">Konfirmoni identitetin</h1><p style="margin:0;font-size:15px;line-height:1.6;color:#3d524c;">Përdorni këtë kod për të konfirmuar veprimin në ECONERA.</p><p style="margin:18px 0 6px;font-size:28px;font-weight:700;letter-spacing:0.25em;color:#0c2f2b;">{{ .Token }}</p></td></tr><tr><td style="padding:8px 32px 24px;"><div style="border-top:1px solid #e4ece9;padding-top:16px;color:#3d524c;font-size:14px;line-height:1.6;"><strong style="color:#0c2f2b;">Confirm it's you</strong><br>Use the code above to confirm the action in ECONERA.</div></td></tr>
-<tr><td style="padding:20px 32px 28px;border-top:1px solid #e4ece9;font-size:12px;line-height:1.6;color:#5b6f69;">
-ECONERA · Tiranë, Shqipëri · <a href="https://www.econera.al" style="color:#0f4a43;">www.econera.al</a><br>
-Nëse nuk e keni kërkuar këtë email, mund ta injoroni. · If you didn't request this email, you can ignore it.
+{{ if eq (printf "%v" .Data.lang) "en" }}<!doctype html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>Confirm it's you.</title></head>
+<body style="margin:0;padding:0;background:#f2f6f4;-webkit-text-size-adjust:100%;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Your code to confirm the action.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f6f4;"><tr><td align="center" style="padding:28px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden;font-family:'Segoe UI',Inter,Helvetica,Arial,sans-serif;">
+<tr><td align="center" style="background:#062321;padding:26px 24px 22px;border-bottom:3px solid #C8F36D;">
+<a href="https://www.econera.al" style="text-decoration:none;"><img src="https://www.econera.al/brand/email-logo.png" width="170" height="23" alt="ECONERA" style="display:block;border:0;width:170px;height:auto;color:#ffffff;font-size:20px;font-weight:700;"></a>
+<div style="margin-top:10px;font-size:10px;letter-spacing:0.32em;color:#C8F36D;">CONSTRUCTION INTELLIGENCE</div></td></tr>
+<tr><td style="padding:30px 36px 8px;">
+
+<div style="text-align:center;margin:4px 0 14px;"><span style="display:inline-block;width:56px;height:56px;line-height:56px;border-radius:28px;background:#eaf3e4;color:#0f4a43;font-size:24px;text-align:center;">&#10004;</span></div>
+<h1 style="margin:0;text-align:center;font-size:24px;line-height:1.25;color:#0c2f2b;">Confirm it's you.</h1>
+
+<div style="height:1px;background:#e4ece9;margin:22px 0;"></div>
+<p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#3d524c;">Enter this code in ECONERA to continue:</p>
+<p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#3d524c;"><strong style="font-size:28px;letter-spacing:0.25em;color:#0c2f2b;">{{ .Token }}</strong></p>
+
+
+
+<p style="margin:16px 0 0;font-size:13px;line-height:1.6;color:#6a7d77;">If you're not doing anything in ECONERA right now, change your password and contact us.</p>
+<div style="height:1px;background:#e4ece9;margin:24px 0 18px;"></div>
+<p style="margin:0 0 26px;font-size:14px;line-height:1.6;color:#3d524c;">Best regards,<br><strong style="color:#0c2f2b;">The ECONERA Team</strong></p>
 </td></tr>
-</table></td></tr></table></body></html>
+<tr><td align="center" style="background:#f2f6f4;padding:22px 24px 26px;font-size:12px;line-height:1.7;color:#6a7d77;">
+<div style="font-size:13px;font-weight:600;color:#0f4a43;">The future is built differently.</div>
+<a href="https://www.econera.al" style="color:#0f4a43;text-decoration:none;">www.econera.al</a><br>
+<a href="https://www.econera.al/privatesia" style="color:#6a7d77;">Privacy Policy</a> &middot; <a href="https://www.econera.al/mbrojtja" style="color:#6a7d77;">Help Center</a> &middot; <a href="https://www.econera.al/kontakt" style="color:#6a7d77;">Contact</a><br>
+&copy; ECONERA. All rights reserved.
+</td></tr></table></td></tr></table></body></html>{{ else }}<!doctype html>
+<html lang="sq" xmlns="http://www.w3.org/1999/xhtml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>Konfirmoni që jeni ju.</title></head>
+<body style="margin:0;padding:0;background:#f2f6f4;-webkit-text-size-adjust:100%;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">Kodi për të konfirmuar veprimin.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f6f4;"><tr><td align="center" style="padding:28px 12px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:16px;overflow:hidden;font-family:'Segoe UI',Inter,Helvetica,Arial,sans-serif;">
+<tr><td align="center" style="background:#062321;padding:26px 24px 22px;border-bottom:3px solid #C8F36D;">
+<a href="https://www.econera.al" style="text-decoration:none;"><img src="https://www.econera.al/brand/email-logo.png" width="170" height="23" alt="ECONERA" style="display:block;border:0;width:170px;height:auto;color:#ffffff;font-size:20px;font-weight:700;"></a>
+<div style="margin-top:10px;font-size:10px;letter-spacing:0.32em;color:#C8F36D;">CONSTRUCTION INTELLIGENCE</div></td></tr>
+<tr><td style="padding:30px 36px 8px;">
+
+<div style="text-align:center;margin:4px 0 14px;"><span style="display:inline-block;width:56px;height:56px;line-height:56px;border-radius:28px;background:#eaf3e4;color:#0f4a43;font-size:24px;text-align:center;">&#10004;</span></div>
+<h1 style="margin:0;text-align:center;font-size:24px;line-height:1.25;color:#0c2f2b;">Konfirmoni që jeni ju.</h1>
+
+<div style="height:1px;background:#e4ece9;margin:22px 0;"></div>
+<p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#3d524c;">Vendosni këtë kod në ECONERA për të vazhduar:</p>
+<p style="margin:0 0 14px;font-size:15px;line-height:1.65;color:#3d524c;"><strong style="font-size:28px;letter-spacing:0.25em;color:#0c2f2b;">{{ .Token }}</strong></p>
+
+
+
+<p style="margin:16px 0 0;font-size:13px;line-height:1.6;color:#6a7d77;">Nëse nuk po kryeni një veprim në ECONERA, ndryshoni fjalëkalimin dhe na kontaktoni.</p>
+<div style="height:1px;background:#e4ece9;margin:24px 0 18px;"></div>
+<p style="margin:0 0 26px;font-size:14px;line-height:1.6;color:#3d524c;">Me respekt,<br><strong style="color:#0c2f2b;">Ekipi ECONERA</strong></p>
+</td></tr>
+<tr><td align="center" style="background:#f2f6f4;padding:22px 24px 26px;font-size:12px;line-height:1.7;color:#6a7d77;">
+<div style="font-size:13px;font-weight:600;color:#0f4a43;">E ardhmja ndërtohet ndryshe.</div>
+<a href="https://www.econera.al" style="color:#0f4a43;text-decoration:none;">www.econera.al</a><br>
+<a href="https://www.econera.al/privatesia" style="color:#6a7d77;">Privatësia</a> &middot; <a href="https://www.econera.al/mbrojtja" style="color:#6a7d77;">Qendra e ndihmës</a> &middot; <a href="https://www.econera.al/kontakt" style="color:#6a7d77;">Kontakt</a><br>
+&copy; ECONERA. Të gjitha të drejtat e rezervuara.
+</td></tr></table></td></tr></table></body></html>{{ end }}
