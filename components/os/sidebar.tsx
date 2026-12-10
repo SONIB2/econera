@@ -33,19 +33,23 @@ export function OsSidebar({ company, plan, verified }: { company: string; plan: 
     <nav aria-label={t("Modulet", "Modules")} className="grid gap-5 pb-6">
       {OS_GROUPS.map((g) => (
         <div key={g.en}>
-          {!collapsed && <p className="px-3 pb-1.5 text-[10px] font-semibold tracking-[0.14em] text-white/45">{(lang === "en" ? g.en : g.sq).toUpperCase()}</p>}
+          {!collapsed && <p className="px-3 pb-1.5 text-[10px] font-semibold tracking-[0.14em] text-white/55">{(lang === "en" ? g.en : g.sq).toUpperCase()}</p>}
           <ul className="grid gap-0.5">
             {g.modules.map((mod) => {
               const active = mod.href === "/biznes-os" ? path === mod.href : path.startsWith(mod.href);
               const label = lang === "en" ? mod.en : mod.sq;
               const tag = mod.status === "planned" ? t("Në plan", "Planned") : mod.status === "demo" ? "Demo" : null;
-              const cls = `group flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] transition ${active ? "bg-white/[0.09] font-semibold text-white" : mod.status === "planned" ? "text-white/40 hover:bg-white/[0.04] hover:text-white/60" : "text-white/75 hover:bg-white/[0.06] hover:text-white"} ${collapsed ? "justify-center px-0" : ""}`;
+              // Colours sit on the inner span, not the link, so no other stylesheet's link colour can hide the text.
+              const cls = `group flex items-center rounded-lg px-3 py-2 text-[13px] transition ${active ? "bg-white/[0.09] font-semibold" : mod.status === "planned" ? "hover:bg-white/[0.04]" : "hover:bg-white/[0.06]"} ${collapsed ? "justify-center px-0" : ""}`;
+              const tone = active ? "text-white" : mod.status === "planned" ? "text-white/55 group-hover:text-white/75" : "text-white/80 group-hover:text-white";
               return (
                 <li key={mod.id}>
                   <Link href={mod.href} aria-current={active ? "page" : undefined} title={collapsed ? `${label}${tag ? ` · ${tag}` : ""}` : undefined} className={cls}>
-                    <span className={active ? "text-[#C8F36D]" : ""}><Icon d={ICONS[mod.icon as keyof typeof ICONS]} /></span>
-                    {!collapsed && <span className="min-w-0 flex-1 truncate">{label}</span>}
-                    {!collapsed && tag && <span className={`rounded-full px-1.5 py-px text-[9px] font-semibold tracking-wide ${mod.status === "demo" ? "bg-[#C8F36D]/15 text-[#C8F36D]" : "bg-white/[0.06] text-white/45"}`}>{tag}</span>}
+                    <span className={`flex min-w-0 flex-1 items-center gap-3 ${collapsed ? "justify-center" : ""} ${tone}`}>
+                      <span className={active ? "text-[#C8F36D]" : ""}><Icon d={ICONS[mod.icon as keyof typeof ICONS]} /></span>
+                      {!collapsed && <span className="min-w-0 flex-1 truncate">{label}</span>}
+                      {!collapsed && tag && <span className={`rounded-full px-1.5 py-px text-[9px] font-semibold tracking-wide ${mod.status === "demo" ? "bg-[#C8F36D]/15 text-[#C8F36D]" : "bg-white/[0.08] text-white/60"}`}>{tag}</span>}
+                    </span>
                   </Link>
                 </li>
               );
