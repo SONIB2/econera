@@ -1,11 +1,12 @@
 /**
  * Supabase Auth email templates in the ECONERA design. Each template holds both languages and picks one with
  * Supabase's Go templating, from the `lang` saved in the user's metadata at sign-up (Albanian when missing).
- * Links stay Supabase's own secure {{ .ConfirmationURL }}; no token is ever written here.
+ * Links carry Supabase's one-time token hash to our own /autentikim route, which verifies it on the server. Unlike the
+ * default PKCE link this works in any browser or mail app, not only the one where the request was made.
  */
 import { renderEmail, type EmailLang, type EmailSpec } from "./design";
 
-const URL = "{{ .ConfirmationURL }}";
+const link = (flow: string, type: string) => `{{ .SiteURL }}/autentikim?flow=${flow}&token_hash={{ .TokenHash }}&type=${type}`;
 type Pair = (lang: EmailLang) => { subject: string; spec: EmailSpec };
 const L = (lang: EmailLang) => (sq: string, en: string) => (lang === "en" ? en : sq);
 
@@ -23,7 +24,7 @@ const TEMPLATES: Record<string, Pair> = {
           t("Faleminderit që iu bashkuat ECONERA-s.", "Thank you for joining ECONERA."),
           t("Konfirmoni adresën e email-it për të aktivizuar llogarinë dhe për të nisur një ekosistem ndërtimi më të zgjuar dhe më qarkullues.", "Please confirm your email address to activate your account and start exploring a smarter, more circular construction ecosystem."),
         ],
-        cta: { label: t("Konfirmo email-in", "Confirm my email"), href: URL }, fallbackLink: true,
+        cta: { label: t("Konfirmo email-in", "Confirm my email"), href: link("signup", "email") }, fallbackLink: true,
         note: t("Nëse nuk keni krijuar llogari në ECONERA, mund ta injoroni këtë email.", "If you did not create an ECONERA account, you can safely ignore this email."),
       },
     };
@@ -37,7 +38,7 @@ const TEMPLATES: Record<string, Pair> = {
         preheader: t("Lidhja për fjalëkalimin e ri skadon pas pak kohe.", "Your password link expires soon."),
         title: t("Rivendosni fjalëkalimin.", "Reset your password."),
         paragraphs: [t("Morëm një kërkesë për fjalëkalim të ri për llogarinë tuaj. Lidhja skadon pas pak kohe dhe përdoret vetëm një herë.", "We received a request for a new password for your account. The link expires soon and can be used only once.")],
-        cta: { label: t("Vendos fjalëkalim të ri", "Set a new password"), href: URL }, fallbackLink: true,
+        cta: { label: t("Vendos fjalëkalim të ri", "Set a new password"), href: link("recovery", "recovery") }, fallbackLink: true,
         note: t("Nëse nuk e kërkuat ju, injorojeni këtë email; fjalëkalimi aktual mbetet i pandryshuar.", "If you didn't ask for this, ignore this email; your current password stays the same."),
       },
     };
@@ -51,7 +52,7 @@ const TEMPLATES: Record<string, Pair> = {
         preheader: t("Lidhja dhe kodi i hyrjes në ECONERA.", "Your ECONERA sign-in link and code."),
         title: t("Hyni në ECONERA.", "Sign in to ECONERA."),
         paragraphs: [t("Përdorni butonin ose këtë kod: <strong style=\"font-size:20px;letter-spacing:0.2em;color:#0c2f2b;\">{{ .Token }}</strong>", "Use the button or this code: <strong style=\"font-size:20px;letter-spacing:0.2em;color:#0c2f2b;\">{{ .Token }}</strong>")],
-        cta: { label: t("Hyr", "Sign in"), href: URL },
+        cta: { label: t("Hyr", "Sign in"), href: link("login", "magiclink") },
         note: t("Lidhja skadon pas pak kohe dhe përdoret vetëm një herë.", "The link expires soon and works only once."),
       },
     };
@@ -66,7 +67,7 @@ const TEMPLATES: Record<string, Pair> = {
         title: t("Konfirmoni email-in e ri.", "Confirm your new email."),
         paragraphs: [t("Kërkuat të ndryshoni email-in e llogarisë.", "You asked to change your account email.")],
         details: [[t("Email-i aktual", "Current email"), "{{ .Email }}"], [t("Email-i i ri", "New email"), "{{ .NewEmail }}"]],
-        cta: { label: t("Konfirmo ndryshimin", "Confirm the change"), href: URL }, fallbackLink: true,
+        cta: { label: t("Konfirmo ndryshimin", "Confirm the change"), href: link("email-change", "email_change") }, fallbackLink: true,
       },
     };
   },
@@ -79,7 +80,7 @@ const TEMPLATES: Record<string, Pair> = {
         preheader: t("Pranoni ftesën dhe krijoni llogarinë.", "Accept the invitation and create your account."),
         title: t("Jeni ftuar në ECONERA.", "You're invited to ECONERA."),
         paragraphs: [t("Pranoni ftesën për të krijuar llogarinë dhe për t'u bashkuar me ekipin tuaj në ECONERA.", "Accept the invitation to create your account and join your team on ECONERA.")],
-        cta: { label: t("Prano ftesën", "Accept invitation"), href: URL }, fallbackLink: true,
+        cta: { label: t("Prano ftesën", "Accept invitation"), href: link("invite", "invite") }, fallbackLink: true,
       },
     };
   },

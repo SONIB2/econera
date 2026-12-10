@@ -12,6 +12,6 @@ export default async function Register({ searchParams }: { searchParams: Promise
   const db = await sessionDatabase();
   const user = db ? (await db.auth.getUser()).data.user : null;
   if (user?.email_confirmed_at) redirect(homeFor(user.user_metadata));
-  if (lloji === "kompani") return <CompanyAuth mode="register" status={status} plan={plani} />;
+  if (lloji === "kompani" || lloji === "furnitor") return <CompanyAuth mode="register" status={status} plan={plani} />;
   return <AuthForm mode="register" status={status} role={lloji} plan={plani} />;
 }

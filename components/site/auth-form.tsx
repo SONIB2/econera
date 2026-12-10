@@ -2,13 +2,10 @@ import Link from "next/link";
 import { signIn, signUp } from "@/app/(legacy)/account-actions";
 import { Consents } from "@/components/auth/consents";
 import { messages } from "@/components/ui";
-import { ROLES, type AccountRole } from "@/lib/account-role";
-import { SUPPLIER_PLANS } from "@/lib/pricing";
-import { formatNumber } from "@/lib/format";
+import { ROLES } from "@/lib/account-role";
 import { supabaseSettings } from "@/lib/supabase";
 import { tr } from "@/lib/lang";
 import { getLang } from "@/lib/lang-server";
-import { PLAN_NAME_EN } from "@/lib/pricing";
 
 const NOTICE_EN: Record<string, string> = {
   unavailable: "The service is not configured yet.",
@@ -28,8 +25,6 @@ const input = "w-full rounded-xl border border-line bg-bg px-4 py-3 text-ink pla
 export async function AuthForm({ mode, status, role, plan, availability, quotation }: Props) {
   const configured = Boolean(supabaseSettings());
   const shown = !configured ? "unavailable" : status;
-  const selected: AccountRole = role === "furnitor" ? "furnitor" : "bleres";
-  const selectedPlan = SUPPLIER_PLANS.some((p) => p.id === plan) ? plan : "falas";
   const register = mode === "register";
   const lang = await getLang();
   const t = (sq: string, en: string) => tr(lang, sq, en);
@@ -58,30 +53,21 @@ export async function AuthForm({ mode, status, role, plan, availability, quotati
         {register ? (
           <fieldset className="grid gap-3">
             <legend className="mb-3 text-sm font-medium">{t("Lloji i llogarisë", "Account type")}</legend>
+            <input type="hidden" name="role" value="bleres" />
             <div className="grid gap-3 sm:grid-cols-2">
-              {roles.map((r) => (
-                <label key={r.id} className="group cursor-pointer rounded-xl border border-line bg-bg p-4 transition has-[:checked]:border-lime has-[:checked]:bg-lime/[0.07]">
-                  <input type="radio" name="role" value={r.id} defaultChecked={selected === r.id} className="sr-only" />
-                  <span className="flex items-center justify-between font-semibold">{r.title}<span className="h-4 w-4 rounded-full border border-line group-has-[:checked]:border-[5px] group-has-[:checked]:border-lime" aria-hidden /></span>
-                  <span className="mt-1 block text-sm text-ink-2">{r.text}</span>
-                </label>
-              ))}
+              <div className="rounded-xl border border-lime bg-lime/[0.07] p-4">
+                <span className="flex items-center justify-between font-semibold">{roles[0].title}<span className="h-4 w-4 rounded-full border-[5px] border-lime" aria-hidden /></span>
+                <span className="mt-1 block text-sm text-ink-2">{roles[0].text}</span>
+              </div>
+              <Link href={`/regjistrohu?lloji=kompani${plan ? `&plani=${plan}` : ""}`} className="rounded-xl border border-line bg-bg p-4 transition hover:border-lime">
+                <span className="flex items-center justify-between font-semibold">{roles[1].title}<span aria-hidden>›</span></span>
+                <span className="mt-1 block text-sm text-ink-2">{t("Furnitorët regjistrohen si kompani, me NIPT-in e biznesit.", "Suppliers register as a company, with the business NIPT.")}</span>
+              </Link>
             </div>
           </fieldset>
         ) : (
           <p className="rounded-xl border border-line bg-bg px-4 py-3 text-sm text-ink-2">{t("Një hyrje për blerës dhe furnitorë. Pas hyrjes të çojmë automatikisht: furnitorët te paneli i stokut, blerësit te Tregu.", "One login for buyers and suppliers. Afterwards we take you to the right place: suppliers to their stock dashboard, buyers to the Market.")}</p>
         )}
-
-        {register && (
-          <label className="grid gap-2 text-sm" data-supplier-only>
-            <span className="font-medium">{t("Plani për furnitorë", "Supplier plan")} <span className="text-ink-2">{t("(ndryshohet kurdo)", "(change anytime)")}</span></span>
-            <select name="plan" defaultValue={selectedPlan} className={input}>
-              {SUPPLIER_PLANS.map((p) => <option key={p.id} value={p.id}>{lang === "en" ? PLAN_NAME_EN[p.id] : p.name}: {p.monthly ? `${formatNumber(p.monthly, 0)} ${t("lekë/muaj", "ALL/month")}` : t("0 lekë", "0 ALL")} · {t("komision", "commission")} {p.commission}</option>)}
-            </select>
-            <span className="text-xs text-ink-2">{t("Vlen vetëm për furnitorët. Blerësit nuk paguajnë.", "Suppliers only. Buyers never pay.")}</span>
-          </label>
-        )}
-
         <label className="grid gap-2 text-sm"><span className="font-medium">Email</span><input name="email" type="email" autoComplete="email" required maxLength={254} className={input} placeholder={t("emri@kompania.al", "name@company.com")} /></label>
         <label className="grid gap-2 text-sm"><span className="font-medium">{t("Fjalëkalimi", "Password")}</span><input name="password" type="password" autoComplete={register ? "new-password" : "current-password"} required minLength={12} maxLength={72} className={input} />{register && <span className="text-xs text-ink-2">{t("Të paktën 12 karaktere.", "At least 12 characters.")}</span>}</label>
 

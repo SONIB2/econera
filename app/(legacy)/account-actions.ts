@@ -43,6 +43,8 @@ export async function signUpCompany(form: FormData) {
 export async function signUp(form: FormData) {
   const parsed = z.object({ email, password, role: role.default("bleres"), plan: plan.optional() }).safeParse(Object.fromEntries(form));
   const kind = role.safeParse(form.get("role")).data ?? "bleres";
+  // Suppliers always register as a company, with the business NIPT.
+  if (kind === "furnitor") redirect("/regjistrohu?lloji=kompani");
   if (!parsed.success) redirect(`/regjistrohu?lloji=${kind}&status=invalid`);
   if (form.get("terms") !== "on") redirect(`/regjistrohu?lloji=${kind}&status=terms`);
   const db = await sessionDatabase();

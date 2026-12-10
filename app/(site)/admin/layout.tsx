@@ -10,7 +10,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const lang = await getLang();
   const t = (sq: string, en: string) => tr(lang, sq, en);
   const nav = [
-    ["/admin", t("Përmbledhja", "Overview")], ["/admin/listimet", t("Listimet", "Listings")], ["/admin/shitesit", t("Shitësit", "Sellers")],
+    ["/admin", t("Përmbledhja", "Overview")], ["/admin/llogarite", t("Llogaritë", "Accounts")], ["/admin/listimet", t("Listimet", "Listings")], ["/admin/shitesit", t("Shitësit", "Sellers")],
     ["/admin/ankesat", t("Ankesat", "Complaints")], ["/admin/rregullat", t("Rregullat", "Requirements")], ["/admin/stafi", t("Stafi", "Staff")],
     ["/admin/partneret", t("Partnerët", "Partners")], ["/admin/auditi", t("Auditi", "Audit log")], ["/admin/pilot", t("Lista e pilotit", "Pilot list")],
   ];

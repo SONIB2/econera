@@ -14,6 +14,19 @@ export async function GET(request: NextRequest) {
     return response;
   }
   const settings = await sessionDatabase();
+  // Email links: one-time token hash verified on the server (works in any browser or mail app).
+  const tokenHash = request.nextUrl.searchParams.get("token_hash");
+  const type = request.nextUrl.searchParams.get("type");
+  const OTP_TYPES = ["email", "signup", "recovery", "magiclink", "invite", "email_change"] as const;
+  if (tokenHash && settings && OTP_TYPES.includes(type as (typeof OTP_TYPES)[number])) {
+    const { data, error } = await settings.auth.verifyOtp({ token_hash: tokenHash, type: type as (typeof OTP_TYPES)[number] });
+    if (!error) {
+      const meta = data.user?.user_metadata;
+      if (type === "recovery" || type === "invite") return finish("/fjalekalimi/ndrysho");
+      if (meta?.account === "kompani") return finish(flow === "signup" ? "/biznes-os/mireseerdhe?verifikuar=1" : "/biznes-os/mireseerdhe");
+      return finish(flow === "signup" ? "/llogaria/e-konfirmuar" : homeFor(meta));
+    }
+  }
   if (code && settings) {
     const { data, error } = await settings.auth.exchangeCodeForSession(code);
     if (!error) {
