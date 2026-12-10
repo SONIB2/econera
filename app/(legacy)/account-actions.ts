@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { applicationOrigin, requireAccount, sessionDatabase } from "@/lib/supabase";
 import { materialCategory, regions, uuid } from "@/lib/data";
-import { homeFor } from "@/lib/account-role";
+import { homeFor, welcomeFor } from "@/lib/account-role";
 import { getLang } from "@/lib/lang-server";
 
 const email = z.string().trim().max(254).pipe(z.email());
@@ -36,7 +36,7 @@ export async function signUpCompany(form: FormData) {
   const metadata = { role: "furnitor", account: "kompani", plan: chosenPlan ?? "falas", company_name: company, company_nipt: nipt, company_region: region, lang: await getLang(), company_authority_confirmed: true, ...consentsOf(form) };
   const { data, error } = await db.auth.signUp({ email: address, password: secret, options: { data: metadata, emailRedirectTo: `${origin}/autentikim?flow=signup` } });
   if (error && error.status !== 422 && error.code !== "user_already_exists") redirect("/regjistrohu?lloji=kompani&status=failed");
-  if (data.session && data.user?.email_confirmed_at) redirect("/biznes-os");
+  if (data.session && data.user?.email_confirmed_at) redirect("/biznes-os/mireseerdhe");
   redirect("/regjistrohu?lloji=kompani&status=email");
 }
 
@@ -71,7 +71,7 @@ export async function signIn(form: FormData) {
   if (!db) redirect(`/hyr?status=unavailable${context}${company}`);
   const { data, error } = await db.auth.signInWithPassword(parsed.data);
   if (error || !data.user?.email_confirmed_at) redirect(`/hyr?status=credentials${context}${company}`);
-  redirect(destination ?? (homeFor(data.user.user_metadata)));
+  redirect(destination ?? welcomeFor(data.user.user_metadata));
 }
 
 export async function signOut() {
