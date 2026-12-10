@@ -24,7 +24,7 @@ export function OsUserMenu({ email, initials }: { email: string; initials: strin
         <div role="menu" className="absolute right-0 z-50 mt-2 w-64 rounded-xl border border-[#e4ece9] bg-white p-1.5 shadow-lg">
           <p className="truncate px-3 py-2 text-xs text-[#6a7d77]">{email}</p>
           <Link role="menuitem" href="/biznes-os/cilesimet" className={item}>{t("Kompania dhe plani", "Company & plan")}</Link>
-          <Link role="menuitem" href="/fjalekalimi/ndrysho" className={item}>{t("Ndrysho fjalëkalimin", "Change password")}</Link>
+          <Link role="menuitem" href="/llogaria/fjalekalimi/i-ri" className={item}>{t("Ndrysho fjalëkalimin", "Change password")}</Link>
           <Link role="menuitem" href="/" className={item}>{t("Faqja publike e ECONERA-s", "ECONERA public site")}</Link>
           <form action={signOut}><button role="menuitem" className={`${item} w-full text-left`}>{t("Dil nga llogaria", "Log out")}</button></form>
         </div>

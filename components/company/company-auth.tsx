@@ -100,7 +100,7 @@ export async function CompanyAuth({ mode, status, plan }: { mode: "login" | "reg
         <div className="flex flex-wrap justify-between gap-3 border-t border-line pt-4 text-sm text-ink-2">
           {register
             ? <Link href="/hyr?lloji=kompani" className="hover:text-ink">{t("Kompania ka llogari? Hyr", "Company already registered? Log in")}</Link>
-            : <><Link href="/regjistrohu?lloji=kompani" className="hover:text-ink">{t("Regjistro kompaninë", "Register a company")}</Link><Link href="/fjalekalimi" className="hover:text-ink">{t("Harrove fjalëkalimin?", "Forgot password?")}</Link></>}
+            : <><Link href="/regjistrohu?lloji=kompani" className="hover:text-ink">{t("Regjistro kompaninë", "Register a company")}</Link><Link href="/llogaria/fjalekalimi" className="hover:text-ink">{t("Harrove fjalëkalimin?", "Forgot password?")}</Link></>}
           <Link href={register ? "/regjistrohu" : "/hyr"} className="hover:text-ink">{t("Jeni individ? Llogari personale", "Individual? Personal account")}</Link>
         </div>
       </form>

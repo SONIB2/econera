@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import { WelcomeForward } from "@/components/os/welcome-forward";
 import { tr } from "@/lib/lang";
 import { getLang } from "@/lib/lang-server";
@@ -21,7 +20,8 @@ export default async function Welcome({ searchParams }: { searchParams: Promise<
         <h1 className={`${verifikuar ? "mt-3" : "mt-10"} text-3xl font-semibold tracking-tight sm:text-4xl`}>{t("Mirë se erdhe,", "Welcome,")}<span className="mt-1 block text-[#C8F36D]">{name}</span></h1>
         <p className="mt-4 text-sm text-white/70">{t("Po hapim Business OS-in tuaj…", "Opening your Business OS…")}</p>
         <div className="mx-auto mt-6 h-1 w-48 overflow-hidden rounded-full bg-white/10" aria-hidden><div className="h-full w-full origin-left animate-[osload_1.8s_linear_forwards] rounded-full bg-[#C8F36D] motion-reduce:animate-none" /></div>
-        <Link href="/biznes-os" className="mt-8 inline-block text-sm text-white/80 underline underline-offset-4 hover:text-white">{t("Hap panelin tani", "Open the dashboard now")}</Link>
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- full load, see WelcomeForward */}
+        <a href="/biznes-os" className="mt-8 inline-block text-sm text-white/80 underline underline-offset-4 hover:text-white">{t("Hap panelin tani", "Open the dashboard now")}</a>
       </div>
       <style>{"@keyframes osload{from{transform:scaleX(0)}to{transform:scaleX(1)}}"}</style>
     </div>

@@ -63,7 +63,7 @@ export default async function CompanyProfile({ searchParams }: { searchParams: P
         <section aria-labelledby="te-dhenat" className="card grid content-start gap-3 p-6">
           <h2 id="te-dhenat" className="text-xl font-semibold">{t("Llogaria dhe të dhënat", "Account and data")}</h2>
           <p className="text-sm text-ink-2">{t("Shkarkoni një kopje të të dhënave të llogarisë suaj (JSON). Për fshirjen e llogarisë, na shkruani.", "Download a copy of your account data (JSON). To delete the account, write to us.")}</p>
-          <div className="flex flex-wrap gap-4 text-sm"><a href="/api/account/export" className="font-semibold text-lime underline-offset-4 hover:underline">{t("Shkarko të dhënat", "Download my data")}</a><Link href="/fjalekalimi/ndrysho" className="text-ink-2 underline-offset-4 hover:text-ink hover:underline">{t("Ndrysho fjalëkalimin", "Change password")}</Link></div>
+          <div className="flex flex-wrap gap-4 text-sm"><a href="/api/account/export" className="font-semibold text-lime underline-offset-4 hover:underline">{t("Shkarko të dhënat", "Download my data")}</a><Link href="/llogaria/fjalekalimi/i-ri" className="text-ink-2 underline-offset-4 hover:text-ink hover:underline">{t("Ndrysho fjalëkalimin", "Change password")}</Link></div>
         </section>
       </div>
     </>

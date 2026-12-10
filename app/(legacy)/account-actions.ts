@@ -86,24 +86,24 @@ export async function signOut() {
 
 export async function requestRecovery(form: FormData) {
   const parsed = email.safeParse(form.get("email"));
-  if (!parsed.success) redirect("/fjalekalimi?status=invalid");
+  if (!parsed.success) redirect("/llogaria/fjalekalimi?status=invalid");
   const db = await sessionDatabase();
   const origin = applicationOrigin();
-  if (!db || !origin) redirect("/fjalekalimi?status=unavailable");
+  if (!db || !origin) redirect("/llogaria/fjalekalimi?status=unavailable");
   const { error } = await db.auth.resetPasswordForEmail(parsed.data, { redirectTo: `${origin}/autentikim?flow=recovery` });
-  if (error && error.code !== "user_not_found") redirect("/fjalekalimi?status=failed");
-  redirect("/fjalekalimi?status=email");
+  if (error && error.code !== "user_not_found") redirect("/llogaria/fjalekalimi?status=failed");
+  redirect("/llogaria/fjalekalimi?status=email");
 }
 
 export async function updatePassword(form: FormData) {
   const { db } = await requireAccount();
   const parsed = password.safeParse(form.get("password"));
-  if (!parsed.success || parsed.data !== form.get("confirm")) redirect("/fjalekalimi/ndrysho?status=invalid");
-  const { error } = await db.auth.updateUser({ password: parsed.data });
-  if (error) redirect("/fjalekalimi/ndrysho?status=failed");
-  const logout = await db.auth.signOut({ scope: "global" });
-  if (logout.error) redirect("/inventari?status=saved");
-  redirect("/hyr?status=password");
+  if (!parsed.success || parsed.data !== form.get("confirm")) redirect("/llogaria/fjalekalimi/i-ri?status=invalid");
+  const { data, error } = await db.auth.updateUser({ password: parsed.data });
+  if (error) redirect("/llogaria/fjalekalimi/i-ri?status=failed");
+  // Stay signed in here; every other device is signed out.
+  await db.auth.signOut({ scope: "others" });
+  redirect(welcomeFor(data.user?.user_metadata));
 }
 
 /** Sends the confirmation email again (expired or lost link). Same answer whether or not the address exists. */

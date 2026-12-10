@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { toggleDemo } from "@/app/(os)/biznes-os/actions";
+import { OsCssGuard } from "@/components/os/css-guard";
 import { MenuButton, OsSidebar } from "@/components/os/sidebar";
 import { OsUserMenu } from "@/components/os/user-menu";
 import { tr } from "@/lib/lang";
@@ -26,6 +27,7 @@ export default async function OsLayout({ children }: { children: React.ReactNode
 
   return (
     <div className="flex min-h-dvh bg-[#f3f6f4] text-[#0c2f2b]">
+      <OsCssGuard />
       <OsSidebar company={company} plan={plan} verified={c.demo || c.verification?.status === "approved"} />
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-40 flex h-14 items-center gap-3 border-b border-[#e4ece9] bg-white/95 px-3 backdrop-blur sm:px-5">

@@ -8,7 +8,8 @@ export function WelcomeForward({ to, ms = 1800 }: { to: string; ms?: number }) {
   const router = useRouter();
   useEffect(() => {
     router.prefetch(to);
-    const id = window.setTimeout(() => router.replace(to), ms);
+    // A full page load, so the workspace starts with only its own styles.
+    const id = window.setTimeout(() => window.location.replace(to), ms);
     return () => window.clearTimeout(id);
   }, [router, to, ms]);
   return null;

@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
     const { data, error } = await settings.auth.verifyOtp({ token_hash: tokenHash, type: type as (typeof OTP_TYPES)[number] });
     if (!error) {
       const meta = data.user?.user_metadata;
-      if (type === "recovery" || type === "invite") return finish("/fjalekalimi/ndrysho");
+      if (type === "recovery" || type === "invite") return finish("/llogaria/fjalekalimi/i-ri");
       if (meta?.account === "kompani") return finish(flow === "signup" ? "/biznes-os/mireseerdhe?verifikuar=1" : "/biznes-os/mireseerdhe");
       return finish(flow === "signup" ? "/llogaria/e-konfirmuar" : homeFor(meta));
     }
@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
     const { data, error } = await settings.auth.exchangeCodeForSession(code);
     if (!error) {
       const meta = data.user?.user_metadata;
-      if (recovery) return finish("/fjalekalimi/ndrysho");
+      if (recovery) return finish("/llogaria/fjalekalimi/i-ri");
       if (meta?.account === "kompani") return finish(flow === "signup" ? "/biznes-os/mireseerdhe?verifikuar=1" : "/biznes-os/mireseerdhe");
       return finish(flow === "signup" ? "/llogaria/e-konfirmuar" : homeFor(meta));
     }

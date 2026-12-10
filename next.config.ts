@@ -34,6 +34,9 @@ const config: NextConfig = {
       ...["econera.vercel.app", "econera.al"].map((host) => ({
         source: "/:path*", has: [{ type: "host" as const, value: host }], destination: "https://www.econera.al/:path*", permanent: true,
       })),
+      // Password pages moved to the current site design; old links (and emails already sent) keep working.
+      { source: "/fjalekalimi", destination: "/llogaria/fjalekalimi", permanent: false },
+      { source: "/fjalekalimi/ndrysho", destination: "/llogaria/fjalekalimi/i-ri", permanent: false },
       // The company workspace moved into Business OS; old links keep working.
       { source: "/kompania", destination: "/biznes-os", permanent: false },
       { source: "/kompania/profili", destination: "/biznes-os/cilesimet", permanent: false },
